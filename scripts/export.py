@@ -13,7 +13,7 @@ NAMES = ["glass", "layout", "number", "sort", "switch", "text", "copy", "bezier"
 
 
 def overview(page, files, out):
-    creator = html.escape(page.evaluate("studio.creator"))
+    handle = html.escape(page.evaluate("studio.handle"))
     tiles = []
     for path in files:
         data = base64.b64encode(path.read_bytes()).decode()
@@ -26,7 +26,7 @@ def overview(page, files, out):
     b{font-size:53px;letter-spacing:-1px}span{color:#b8bdd0;font:600 29px "Helvetica Neue",Arial,sans-serif;letter-spacing:-1px}
     main{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     img{width:502px;height:313.75px;border-radius:15px}
-    </style><header><b>8 种 UI 动效</b><span>@""" + creator + """</span></header><main>"""
+    </style><header><b>8 种 UI 动效</b><span>@""" + handle + """</span></header><main>"""
                      + "".join(tiles) + "</main>")
     page.evaluate("Promise.all([...document.images].map(i=>i.decode()))")
     page.screenshot(path=out / "00-overview.png")

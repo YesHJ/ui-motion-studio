@@ -6,10 +6,10 @@
 
 Turn “make this feel smoother” into a concrete interaction contract, implement it in your front end, and export a high-res frame of the result.
 
-[![X: @IvarQuist](https://img.shields.io/badge/X-%40IvarQuist-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/IvarQuist)
+[![X: @Ivar_Quist](https://img.shields.io/badge/X-%40Ivar__Quist-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Ivar_Quist)
 [![Live demo](https://img.shields.io/badge/Play-live%20demo-2563eb?style=for-the-badge)](https://yeshj.github.io/ui-motion-studio/)
 
-[Live demo](https://yeshj.github.io/ui-motion-studio/) · [Skill instructions](SKILL.md) · [X: @IvarQuist](https://x.com/IvarQuist)
+[Live demo](https://yeshj.github.io/ui-motion-studio/) · [Skill instructions](SKILL.md) · [X: @Ivar_Quist](https://x.com/Ivar_Quist)
 
 </div>
 
@@ -22,7 +22,7 @@ Turn “make this feel smoother” into a concrete interaction contract, impleme
 It ships with eight original motion studies — liquid glass, spring layout, rolling numbers, drag-to-sort, a toggle with an async save, a text reveal over a drifting background, copy feedback, and a Bézier easing editor. Every study is interactive: drag it, replay it, scrub the timeline, then export the frame you want.
 
 Built by **IvarQuist** — new motion studies land on X first:
-**[@IvarQuist](https://x.com/IvarQuist) · https://x.com/IvarQuist**
+**[@Ivar_Quist](https://x.com/Ivar_Quist) · https://x.com/Ivar_Quist**
 
 > The skill instructions (`SKILL.md`) and the studio UI labels are written in Chinese. The HTML, SVG and JavaScript are language-neutral, and the export script has an English CLI.
 
@@ -49,7 +49,7 @@ Built by **IvarQuist** — new motion studies land on X first:
 
 - Pick an effect from the dropdown, then drag directly inside the scene (the lens, a poster, the rows, the easing handles).
 - Use **Replay**, scrub the timeline, jump to the **poster frame**, or go **fullscreen**.
-- Save and copy progress are **simulated** demo states. Only clicking the copy button writes to your clipboard — it copies `https://x.com/IvarQuist`.
+- Save and copy progress are **simulated** demo states. Only clicking the copy button writes to your clipboard — it copies `https://x.com/Ivar_Quist`.
 - Deep links: `?id=4` opens effect 4 · `?shot` hides the controls · `?shot&id=4` renders a clean 16:10 frame for screenshots.
 - Prefer watching: [`media/motion.mp4`](media/motion.mp4) — 25.6 s, silent, 1920×1200.
 
@@ -98,7 +98,7 @@ Run from the repo root. Defaults: 2.4× → 2880×1800 PNG per effect and a 2592
 
 ## Share it on X
 
-**X: [@IvarQuist](https://x.com/IvarQuist)** — https://x.com/IvarQuist
+**X: [@Ivar_Quist](https://x.com/Ivar_Quist)** — https://x.com/Ivar_Quist
 
 Ready-to-post English copy. Every post below fits inside 280 characters (links count as 23).
 
@@ -158,11 +158,11 @@ Repo: https://github.com/YesHJ/ui-motion-studio
 Demo: https://yeshj.github.io/ui-motion-studio
 Repo: https://github.com/YesHJ/ui-motion-studio
 
-by @IvarQuist
+by @Ivar_Quist
 ```
 
 ## Credits & license
 
 - Eight motion studies, the studio and the export script: original work by IvarQuist.
 - Patterns and integration notes reference [Liquid Glass React](https://github.com/rdev/liquid-glass-react), [Motion](https://github.com/motiondivision/motion), [NumberFlow](https://github.com/barvian/number-flow), [dnd kit](https://github.com/clauderic/dnd-kit), [Animate UI](https://github.com/imskyleen/animate-ui), [React Bits](https://github.com/DavidHDev/react-bits), [Magic UI](https://github.com/magicuidesign/magicui) and [Bézier Easing](https://github.com/gre/bezier-easing). No upstream component source is redistributed here.
-- No license file has been added yet. If you want to use this in a commercial project, reach out to [@IvarQuist on X](https://x.com/IvarQuist).
+- No license file has been added yet. If you want to use this in a commercial project, reach out to [@Ivar_Quist on X](https://x.com/Ivar_Quist).

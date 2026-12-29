@@ -66,11 +66,12 @@ const grad=(id,colors,attr='x2="0" y2="1"')=>`<linearGradient id="${id}" ${attr}
 const icon=(d,size=24)=>svg(size,size,`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`).replace('viewBox="0 0 '+size+' '+size+'"','viewBox="0 0 24 24"')
 const check=icon('M4 12l5 5L20 6',26)
 const creator=$('#wordmark').textContent
-const profile='https://x.com/'+creator
+const handle='Ivar_Quist'
+const profile='https://x.com/'+handle
 document.title=creator+' · UI 动效工作室'
 $('#creator').textContent=creator
 $('#ref').href=profile
-$('#ref').textContent='@'+creator+' ↗'
+$('#ref').textContent='@'+handle+' ↗'
 const entries=[
  ['液态玻璃','透镜滑过，文字在边缘弯折','拖动玻璃透镜，观察字形和色带的变化。','#fff','#162385',.55,glass],
  ['弹簧布局','展开一张卡片，其他卡片平滑让位','点击任意海报切换展开项。','#22211f','#f4f1e8',.53,layout],
@@ -380,7 +381,7 @@ window.onkeydown=e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft')choose(index+(e.key==='ArrowRight'?1:-1),true)
  if(e.key===' '){e.preventDefault();$('#play').click()}
 }
-window.studio={creator,choose,render,entries:entries.map(row=>row.slice(0,-1))}
+window.studio={creator,handle,choose,render,entries:entries.map(row=>row.slice(0,-1))}
 resize();choose(clamp(parseInt(params.get('id'))||1,1,8)-1)
 </script>
 </html>
