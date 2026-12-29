@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI 动效工作室"
+  short_description: "按交互场景选用八类动效，为前端页面调校节奏并导出高清示意图"
+  default_prompt: "用 $ui-motion-studio 为当前页面选择合适的交互动效，直接实现并导出高清预览。"

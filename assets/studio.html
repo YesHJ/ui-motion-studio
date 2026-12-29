@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI 动效工作室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121214;color:#f7f7fb;font:16px "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,select{cursor:pointer;font:inherit;color:inherit;background:none;border:none;padding:0}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid #519eff;outline-offset:5px}
+main{max-width:1336px;margin:auto;padding:0 24px}header,nav,aside,.line{display:flex;align-items:center;gap:14px}header{height:74px}header strong{letter-spacing:-.8px;font-size:23px;margin-right:auto}select,nav button,header button{padding:10px 16px;background:#28282d;border-radius:10px;font-size:15px}select{max-width:60%}
+nav{margin-top:17px}nav input{flex:1;min-width:35px;accent-color:white}aside{margin:18px 0;color:#c0c0ca;font-size:14px}aside a{color:inherit;margin-left:auto;white-space:nowrap}
+#box{position:relative;margin:auto;overflow:hidden;border-radius:18px}#stage{position:relative;width:1200px;height:750px;transform-origin:0 0;overflow:hidden;isolation:isolate;user-select:none}
+#art,#art>svg:not(#hand),.fill{position:absolute;inset:0;width:100%;height:100%}
+#art{touch-action:manipulation}svg{display:block;overflow:visible}
+.top,.bottom{position:absolute;left:56px;right:56px;display:flex;align-items:center;pointer-events:none;z-index:10}
+.top{top:43px;font-size:34px;letter-spacing:-1.55px;font-weight:700;gap:11px}.top strong,.top b{font-weight:inherit}.top span{font:500 20px Menlo,monospace;letter-spacing:1px;margin-left:auto}.top i{opacity:.55;font-style:normal}
+.bottom{bottom:42px;justify-content:space-between}.bottom b{font-weight:600;font-size:37px;letter-spacing:1px}.bottom span{font-size:23px;letter-spacing:.6px;font-weight:500}
+#box:fullscreen{background:#09090b;display:grid;place-items:center;border-radius:0}#box:fullscreen #stage{position:absolute;left:50%;top:50%}
+body.shot main{padding:0;max-width:none}body.shot :is(header,nav,aside){display:none}body.shot #box{border-radius:0}
+@media(max-width:740px){main{padding:0 10px}header{gap:8px;height:64px}header strong{font-size:16px}nav{flex-wrap:wrap;gap:7px}nav button,header button,select{padding:9px;font-size:13px}aside{flex-wrap:wrap;line-height:1.7}#box{border-radius:9px}}
+#lens{cursor:grab;touch-action:none}#lens:active,.song:active{cursor:grabbing}
+.print{position:absolute;top:165px;height:418px;overflow:hidden;border-radius:28px;text-align:left;box-shadow:0 19px 32px -22px #442a1660}
+.print .line{position:absolute;left:26px;right:26px;bottom:24px;justify-content:space-between;font-size:30px;font-weight:bold;letter-spacing:-1.3px}
+.round{display:grid;place-items:center;width:44px;height:44px;border-radius:100%;background:#ffffff35}
+#readout{position:absolute;left:448px;top:283px;width:304px;height:178px;display:flex;align-items:center;justify-content:center;font-weight:500;font-variant-numeric:tabular-nums}
+.digit{height:158px;width:86px;overflow:hidden;font-size:153px;line-height:158px;letter-spacing:-7px;mask-image:linear-gradient(transparent,#000 14% 86%,transparent)}
+#readout small{font-size:57px;margin:0 0 43px 6px}
+.song,.slot{position:absolute;left:291px;width:618px;height:127px;border-radius:24px}
+.song{color:#211b33;display:flex;align-items:center;gap:24px;padding:16px 30px 16px 21px;text-align:left;background:#fff;box-shadow:0 3px 6px #493a7407,0 13px 28px -15px #42246e30;touch-action:none;cursor:grab}
+.slot{background:#8061c220;border:3px dashed #8975bc70}
+.song strong{display:block;font-size:28px;letter-spacing:-.8px}.song small{display:block;color:#796f89;font-size:18px;margin-top:5px}.song time{margin-left:auto;font:18px Menlo,monospace;color:#726981}
+.song>svg:first-child{border-radius:14px;overflow:hidden}
+#hand{position:absolute;pointer-events:none;z-index:5;filter:drop-shadow(0px 5px 6px #140e3670)}
+#save{position:absolute;top:548px;left:485px;width:230px;height:62px;justify-content:center;background:#fff;color:#302859;font-size:23px;font-weight:600;border:1px solid #ffffffcd;border-radius:36px;box-shadow:0 10px 26px #25185920}
+#drift{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding-bottom:36px;font:italic 224px Georgia,"Times New Roman",serif;letter-spacing:-6px}
+#file{position:absolute;left:265px;top:188px;width:670px;height:370px;background:linear-gradient(136deg,#fffffffc,#f7faffeb);border:2px solid white;border-radius:37px;box-shadow:0 42px 70px -28px #4179b467,0 8px 20px #3871b413;padding:41px 44px}
+#file strong{font-size:32px;letter-spacing:-1.2px;display:block}#file small{display:block;margin-top:9px;color:#6a7d96;font-size:20px}
+.track{height:12px;background:#e1e9f5;border-radius:10px;overflow:hidden}.track div{height:100%;background:linear-gradient(90deg,#2866ff,#48b4ff);border-radius:10px}
+#copy{display:flex;align-items:center;justify-content:center;gap:10px;height:66px;width:185px;background:#225ff5;border-radius:17px;color:white;font-weight:500;font-size:22px;position:relative;box-shadow:0 8px 16px #225ff52e}
+.handle{cursor:move;touch-action:none}.handle:focus-visible{outline:4px solid #2372ec}
+</style>
+<main>
+<header><strong id="creator"></strong><select aria-label="选择动效" id="menu"></select><button id="full">全屏</button></header>
+<div id="box"><section id="stage"><div id="art"></div><div class="top">
+<svg width="52" height="40" viewBox="0 0 52 40" fill="currentColor" aria-hidden="true">
+  <path d="M7 3h8L8 36H0z"/>
+  <circle cx="32" cy="19.5" r="13.5" fill="none" stroke="currentColor" stroke-width="7.7"/>
+  <path d="M28 20h10l14 18H42z"/>
+</svg><strong id="wordmark">IvarQuist</strong><span><b id="pageNo"></b> <i>/ 08</i></span></div><div class="bottom"></div></section></div>
+<nav><button id="play">播放</button><button id="reset">重播</button><input type="range" min="0" max="1000" id="seek" aria-label="动画进度"><button id="still">海报帧</button><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></nav>
+<aside><span id="hint"></span><a id="ref" target="_blank" rel="noopener"></a></aside>
+</main>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), art=$('#art'),stage=$('#stage'),box=$('#box')
+const params=new URLSearchParams(location.search), shot=params.has('shot')
+if(shot) document.body.classList.add('shot')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
+const spring=t=>t>=1?1:1-Math.exp(-7*t)*(Math.cos(10*t)+.7*Math.sin(10*t))
+const svg=(w,h,inner,attr='')=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${attr}>${inner}</svg>`
+const frame=inner=>svg(1200,750,inner)
+const stops=colors=>colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')
+const grad=(id,colors,attr='x2="0" y2="1"')=>`<linearGradient id="${id}" ${attr}>${stops(colors)}</linearGradient>`
+const icon=(d,size=24)=>svg(size,size,`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`).replace('viewBox="0 0 '+size+' '+size+'"','viewBox="0 0 24 24"')
+const check=icon('M4 12l5 5L20 6',26)
+const creator=$('#wordmark').textContent
+const profile='https://x.com/'+creator
+document.title=creator+' · UI 动效工作室'
+$('#creator').textContent=creator
+$('#ref').href=profile
+$('#ref').textContent='@'+creator+' ↗'
+const entries=[
+ ['液态玻璃','透镜滑过，文字在边缘弯折','拖动玻璃透镜，观察字形和色带的变化。','#fff','#162385',.55,glass],
+ ['弹簧布局','展开一张卡片，其他卡片平滑让位','点击任意海报切换展开项。','#22211f','#f4f1e8',.53,layout],
+ ['数字滚动','数字逐位滚动，百分号保持对齐','点击圆环切换目标值，观察进位。','#f4fffc','radial-gradient(ellipse at 50% 42%,#113435,#09161b 54%,#060d13)',.82,numbers],
+ ['拖拽排序','拖起时留出空位，松手后自然落位','拖动曲目排序，或聚焦曲目后按上下键移动。Esc 取消拖动。','#271934','linear-gradient(125deg,#eee6ff,#cbb4f8 85%)',.56,sorter],
+ ['开关回弹','轻点切换昼夜，保存时显示等待与完成','点击开关切换昼夜，点击保存演示异步反馈。仅在本页模拟。','#252048','linear-gradient(145deg,#e8e6ff,#b5bcf6)',.79,toggle],
+ ['文字入场','标题逐字浮现，背景缓慢流动','点击标题或背景，重播入场动画。','#fff','#080621',.47,drift],
+ ['复制反馈','进度走完后，复制成功才亮起对勾','自动播放仅演示复制反馈。手动点击按钮才会复制作者的 X 主页链接。','#102846','linear-gradient(135deg,#e4f5ff,#badcff 60%,#9ecaff)',.76,copyCard],
+ ['贝塞尔缓动','拖动控制点，改变小球的加减速节奏','拖动任一控制点或用方向键微调。点击轨道重播，海报帧恢复示例值。','#291911','#fff0dc',.43,curve]
+]
+let index,scene,progress=0,raf,scale,resume
+function resize(){
+ scale=shot?innerWidth/1200:document.fullscreenElement?Math.min(innerWidth/1200,innerHeight/750):Math.min($('main').clientWidth-parseFloat(getComputedStyle($('main')).paddingLeft)*2,Math.max(540,(innerHeight-200)*1.6))/1200
+ box.style.width=1200*scale+'px';box.style.height=750*scale+'px'
+ stage.style.transform=(document.fullscreenElement?'translate(-50%,-50%) ':'')+'scale('+scale+')'
+}
+function xy(e){const b=stage.getBoundingClientRect();return [(e.clientX-b.x)/scale,(e.clientY-b.y)/scale]}
+function stop(){cancelAnimationFrame(raf);raf=0;resume=null;$('#play').textContent='播放'}
+function animate(ms,draw,done=()=>{}){
+ stop()
+ if(reduce.matches&&!shot){draw(1);done();return}
+ let start=performance.now()
+ function tick(now){const t=clamp((now-start)/ms);draw(t);if(t<1){resume=()=>{start=performance.now()-t*ms;raf=requestAnimationFrame(tick);$('#play').textContent='暂停'};raf=requestAnimationFrame(tick)}else{stop();done()}}
+ raf=requestAnimationFrame(tick);$('#play').textContent='暂停'
+}
+function render(t){progress=t;$('#seek').value=Math.round(t*1000);scene.draw(t)}
+function replay(t=0){animate(3200*(1-t),x=>render(mix(t,1,x)))}
+function choose(i,run=false){
+ stop();index=(i+8)%8;const [title,desc,hint,fg,bg,pose,make]=entries[index]
+ $('#menu').value=index;$('#hint').textContent=hint
+ stage.style.background=bg;stage.style.color=fg
+ $('#pageNo').textContent='0'+(index+1)
+ $('.bottom').innerHTML='<b>'+title+'</b><span>'+desc+'</span>'
+ art.replaceChildren();art.onclick=null
+ scene=make();render(pose)
+ if(run){if(reduce.matches)render(1);else replay()}
+}
+function glass(){
+ // A signed distance field gives the lens a flat centre and a rounded refractive rim.
+ const w=510,h=230,r=115,canvas=document.createElement('canvas')
+ canvas.width=w*2;canvas.height=h*2
+ const ctx=canvas.getContext('2d'),map=ctx.createImageData(w*2,h*2)
+ for(let i=0;i<map.data.length;i+=4){
+  const x=(i/4%(w*2)+.5)/2-w/2,y=(Math.floor(i/4/(2*w))+.5)/2-h/2
+  const dx=x-clamp(x,r-w/2,w/2-r),dist=Math.hypot(dx,y)||.01,d=clamp((r-dist)/44)
+  const k=100*(1-d)**2.6
+  map.data.set([128-k*dx/dist-x*.06,128-k*y/dist-y*.06,128,255],i)
+ }
+ ctx.putImageData(map,0,0)
+ art.innerHTML=frame(`<defs>
+ ${grad('sky',['#060c51','#315aff','#78eaff','#ffc2ab','#fd4c23','#b40838'],'x1="0.28" y1="0" x2=".72" y2="1"')}
+ ${grad('silk',['#ffebc6','#ff735d','#f03535','#bc215e','#433aaf','#112af6','#76dfff'],'x1=".5" y1=".06" x2=".82" y2=".97"')}
+ ${grad('edge',['#fff','#ffffff25','#fffb','#fff2','#fff'],'x1="0" y1="0" x2=".28" y2="1"')}
+ ${grad('light',['#ffffff75','#ffffff0a','#556fff19','#ffffff65'])}
+ <g id="paper"><rect width="1200" height="750" fill="url(#sky)"/>
+ <path d="M-80 364 Q420 460 795 0 T1500 -260 V1000 H-80Z" fill="url(#silk)"/>
+ <path d="M-20 561 C620 640 590 -60 1290 68 V850 H-20Z" fill="url(#sky)" transform="translate(0,8)"/>
+ <path d="M-100 770 C480 710 670 100 1320 246 V940 H-100Z" fill="url(#silk)"/>
+ ${many(80,i=>`<path d="M-80 ${565+i*3} C${620-i*3} 635 ${590+i*2} ${-60+i*4} 1290 ${68+i*2}" fill="none" stroke="white" opacity="${.04+.22*(1-i/80)**6}" stroke-width="1.2"/>`)}
+ <text x="591" y="442" font-family="Helvetica Neue,Arial,sans-serif" font-size="194" font-weight="bold" text-anchor="middle" letter-spacing="-10" fill="#fff">Refraction</text></g>
+ <clipPath id="pill"><rect width="510" height="230" rx="115"/></clipPath>
+ <filter id="bend" x="0" y="0" width="510" height="230" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+ <feImage href="${canvas.toDataURL()}" x="0" y="0" width="510" height="230" result="map"/>
+ <feDisplacementMap in="SourceGraphic" in2="map" scale="118" xChannelSelector="R" yChannelSelector="G"/></filter>
+ </defs><use href="#paper"/>
+ <defs>${grad('shade',['#0b0b3800','#0b0b389c'])}</defs>
+ <rect y="540" width="1200" height="210" fill="url(#shade)"/>
+ <g id="lens" tabindex="0" role="button" aria-label="方向键移动透镜">
+ <rect width="510" height="230" rx="115" fill="#17216399" style="filter:drop-shadow(0 22px 18px #101042da)"/>
+ <g clip-path="url(#pill)"><g filter="url(#bend)"><use id="refract" href="#paper"/></g>
+ <rect width="510" height="230" rx="115" fill="url(#light)" stroke="url(#edge)" stroke-width="7"/>
+ <rect x="9" y="9" width="492" height="212" rx="106" fill="none" stroke="white" stroke-width="3" opacity=".65" style="filter:blur(3px)"/></g>
+ <path d="M38 40Q70 10 123 8H230M400 222 Q472 218 496 156" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".88"/></g>`)
+ let x,y,offset;const lens=$('#lens')
+ function move(a,b){x=clamp(a,12,678);y=clamp(b,94,390);lens.setAttribute('transform',`translate(${x} ${y})`);$('#refract').setAttribute('transform',`translate(${-x} ${-y})`)}
+ lens.onpointerdown=e=>{stop();const [a,b]=xy(e);offset=[a-x,b-y];lens.setPointerCapture(e.pointerId)}
+ lens.onpointermove=e=>{if(lens.hasPointerCapture(e.pointerId)){const [a,b]=xy(e);move(a-offset[0],b-offset[1])}}
+ lens.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();stop();move(x+20*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),y+20*((e.key==='ArrowDown')-(e.key==='ArrowUp')))}}
+ return {draw:t=>move(345-295*Math.cos(t*Math.PI),256+28*Math.sin(t*2*Math.PI))}
+}
+// Original vector prints also serve as album sleeves.
+const colors=['#ff542b','#334de2','#f4c640'],ink=['#281710','#f7f5e8','#941342']
+function motif(i){
+ if(!i)return many(18,k=>`<ellipse cy="-76" rx="18" ry="70" transform="rotate(${k*20})"/>`)+ '<circle r="26"/>'
+ if(i===1)return many(26,k=>`<ellipse cx="32" rx="112" ry="58" transform="rotate(${k*7.2})" stroke="currentColor" fill="none" stroke-width="3.5"/>`)
+ return many(10,k=>many(10,j=>(k+j)%2?`<rect x="${j*32-160}" y="${k*32-160}" width="32" height="32"/>`:''))
+}
+function layout(){
+ art.innerHTML=many(3,i=>`<button class="print" style="background:${colors[i]};color:${ink[i]}">${svg(340,340,`<g transform="translate(170 170) rotate(${i===2?15:0})" fill="currentColor">${motif(i)}</g>`,'style="position:absolute;top:0;left:50%;margin-left:-170px"')}<span class="line">${['Form','Orbit','Grid'][i]}<span class="round">${icon('M6 18L18 6M6 6h12v12',25)}</span></span></button>`)
+ const cards=[...art.children];let current
+ function place(widths){
+  current=widths;let left=101
+  cards.forEach((el,i)=>{el.style.left=left+'px';left+=widths[i]+20;el.style.width=widths[i]+'px';el.firstChild.style.transform='scale('+Math.min(1.05,widths[i]/285)+')';el.setAttribute('aria-pressed',widths[i]>400)})
+ }
+ const widths=k=>cards.map((_,i)=>i===k?492:233)
+ cards.forEach((el,i)=>el.onclick=()=>{const from=current;animate(620,t=>place(from.map((a,j)=>mix(a,widths(i)[j],spring(t)))))})
+ return {draw(t){const a=t<.60?0:1;place(widths(a).map((v,i)=>mix(v,widths(a+1)[i],spring(clamp((t-(a?.60:.10))/.36))))) }}
+}
+function numbers(){
+ const circle=(r,attrs)=>`<circle cx="600" cy="375" r="${r}" ${attrs}/>`
+ art.innerHTML=`<button class="fill" aria-label="切换完成进度">${frame(`<defs>${grad('aqua',['#86fc98','#4dfff1','#13bfbb'],'x1="1" y1=".1" x2=".05" y2=".95"')}</defs>
+ ${many(120,i=>`<path d="M600 118v${i%5?7:14}" stroke="#b4f7e7" stroke-width="${i%5?1:2}" opacity="${i%5?.3:.75}" transform="rotate(${i*3} 600 375)"/>`)}
+ <g fill="none" stroke-width="31" transform="rotate(-90 600 375)">
+ ${circle(204,'stroke="#253c41"')}
+ ${circle(204,'stroke="url(#aqua)" id="arc" pathLength="100" stroke-linecap="round" style="filter:drop-shadow(0 0 12px #22ffd548)"')}</g>
+ <g id="tip"><circle cx="600" cy="171" r="13" fill="white"/><circle cx="600" cy="171" r="6" fill="#15bcae"/></g>
+ <text x="600" y="472" font-size="16" letter-spacing="4" text-anchor="middle" fill="#9dc7c2">DAILY GOAL</text>`)}
+ <span id="readout"><span class="digit"><div></div></span><span class="digit"><div></div></span><small>%</small></span></button>`
+ const reels=[...art.querySelectorAll('.digit div')];let value
+ reels.forEach(el=>el.innerHTML=many(11,i=>'<div>'+i%10+'</div>'))
+ function show(v){
+  value=v;$('#arc').setAttribute('stroke-dasharray',v+' 100');$('#tip').setAttribute('transform',`rotate(${v*3.6} 600 375)`)
+  const rem=v%10
+  reels[0].style.transform='translateY('+(-158*(Math.floor(v/10)+ease(rem-9)))+'px)'
+  reels[1].style.transform='translateY('+(-158*rem)+'px)'
+  art.firstChild.setAttribute('aria-label','完成 '+Math.round(v)+'%，点击切换目标')
+ }
+ art.firstChild.onclick=()=>{const from=value,to=from>70?46:92;animate(1100,t=>show(mix(from,to,ease(t))))}
+ return {draw:t=>show(32+46*ease((t-.08)/.72))}
+}
+function sorter(){
+ const titles=['Soft Focus','Chromatic','After Hours'],artists=['Mono Studio','Prism Waves','Night Shift']
+ art.innerHTML='<div class="slot"></div>'+many(3,i=>`<button class="song">${svg(93,93,`<rect width="93" height="93" fill="${colors[i]}"/><g transform="translate(46 46) scale(.28) rotate(${i*12})" color="${ink[i]}" fill="currentColor">${motif(i)}</g>`)}<span><strong>${titles[i]}</strong><small>${artists[i]}</small></span><time>${['3:24','4:08','2:51'][i]}</time>${svg(23,34,many(6,j=>`<circle cx="${j%2*11+6}" cy="${5+12*Math.floor(j/2)}" fill="#9c93ae" r="2.7"/>`))}</button>`)+svg(55,64,'<path d="M9 5L46 36L29 37L37 54L28 58L20 41L8 52Z" fill="#211732" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>','id="hand"')
+ const rows=[...art.querySelectorAll('.song')],hand=$('#hand'),slot=$('.slot')
+ const y=i=>166+146*i
+ let order=[0,1,2],active=null,start,original
+ function show(i,p,x=0,lift=0){
+  const el=rows[i];el.style.top=y(p)+'px';el.style.transform=`translateX(${x}px) rotate(${-3*lift}deg) scale(${1+.045*lift})`
+  el.style.zIndex=lift?3:1;el.style.boxShadow=lift?'0 28px 52px -9px #32156955,0 4px 8px #27134511':''
+ }
+ function arrange(a,moving){
+  a.forEach((id,p)=>{if(id!==moving)show(id,p);rows[id].setAttribute('aria-label',titles[id]+'，第 '+(p+1)+' 首，上下键排序')})
+  slot.style.top=y(a.indexOf(moving))+'px';slot.hidden=moving==null
+ }
+ function reorder(i,p){order.splice(order.indexOf(i),1);order.splice(p,0,i)}
+ function finish(cancel){
+  if(active==null)return
+  if(cancel)order=original
+  active=null;arrange(order)
+ }
+ rows.forEach((el,i)=>{
+  el.onpointerdown=e=>{
+   if(active!==null)return
+   stop();hand.style.display='none';original=order.slice();active=i
+   const [a,b]=xy(e);start=[a,b,order.indexOf(i)];el.focus({preventScroll:true})
+   rows.forEach(r=>r.style.transition=reduce.matches?'':'top .24s ease, transform .24s ease')
+   arrange(order,i);show(i,start[2],0,1);el.setPointerCapture(e.pointerId)
+  }
+  el.onpointermove=e=>{
+   if(active!==i||!el.hasPointerCapture(e.pointerId))return
+   el.style.transition='none'
+   const [a,b]=xy(e),p=clamp(start[2]+(b-start[1])/146,-.22,2.22)
+   reorder(i,Math.round(p));arrange(order,i);show(i,clamp(p,-.22,2.22),clamp(a-start[0],-160,160),1)
+  }
+  el.onlostpointercapture=e=>{if(active===i){el.style.transition=reduce.matches?'':'top .24s ease, transform .24s ease';finish(false)}}
+  el.onpointercancel=()=>finish(true)
+  el.onkeydown=e=>{
+   if(e.key==='Escape')finish(true)
+   if(['ArrowDown','ArrowUp'].includes(e.key)&&active===null){
+    stop();e.preventDefault();hand.style.display='none';reorder(i,clamp(order.indexOf(i)+(e.key==='ArrowDown'?1:-1),0,2));arrange(order)
+   }
+  }
+ })
+ return {draw(t){
+  rows.forEach(r=>r.style.transition='none')
+  const lift=ease((t-.05)/.17)*(1-ease((t-.72)/.19)),p=2-ease((t-.19)/.53)
+  order=p<1.5?[0,2,1]:[0,1,2];arrange(order,lift?2:null)
+  show(1,1+ease((t-.38)/.19));show(2,p,88*lift,lift)
+  hand.style.display='block';hand.style.left=778+88*lift+'px';hand.style.top=y(p)+61+'px';hand.style.opacity=1-ease((t-.88)/.12)
+ }}
+}
+function toggle(){
+ const stars=many(40,i=>`<path transform="translate(${(i*73)%620} ${(i*41)%170+8}) scale(${i%4?.43:1})" d="M0 -9Q1 -1 8 0Q1 1 0 9Q-1 1 -8 0Q-1 -1 0 -9" fill="#fffeea"/>`)
+ const cloud=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0a25 25 0 0 1 28 -23a38 38 0 0 1 72 2a25 25 0 0 1 30 21Z" fill="#fff"/>`
+ const hills=(c,d)=>`<path d="M-20 226Q90 195 213 100L343 198L466 113L640 232V330H-20Z" fill="${c}"/><path d="M-10 188Q120 129 303 218Q428 148 650 180V330H-10Z" fill="${d}"/><path d="M-10 257Q155 176 293 237T650 190V320H-10Z" fill="${c}"/>`
+ art.innerHTML=`<button role="switch" aria-label="夜间模式" class="fill" id="skySwitch">${frame(`<defs>
+ ${grad('night',['#141344','#3e4bb1','#c199ff'])}${grad('day',['#3999e9','#96e3ff','#fff5c4'])}
+ ${grad('moon',['#fff','#d7deff','#a9b0e3'],'x1=".2" y1="0" x2=".65" y2="1"')}${grad('sun',['#fff391','#ffb526','#ff840e'])}
+ ${grad('rim',['#8485b4','#fff'])}
+ <clipPath id="skyClip"><rect width="620" height="286" rx="143"/></clipPath></defs>
+ <g transform="translate(290 196)">
+ <rect x="-12" y="-12" width="644" height="310" rx="155" fill="url(#rim)" style="filter:drop-shadow(0 18px 18px #38296740)"/>
+ <g clip-path="url(#skyClip)"><rect width="620" height="286" fill="url(#day)"/>${cloud(234,78,.8)}${cloud(407,103,1.3)}${hills('#4aace1','#2985cc')}
+ <g id="dark"><rect width="620" height="286" fill="url(#night)"/>${stars}${hills('#363584','#242358')}
+ <path d="M-10 215Q115 148 295 238T640 185V300H-10Z" fill="#131641"/>
+ ${many(22,i=>`<path transform="translate(${i*17} ${192+Math.pow((i*17-98)/38,2)*3}) scale(${.35+(i*13%8)/14})" d="M0 -60L-12 -25H-6L-18 2H18L6 -25H12Z" fill="#131641"/>`)}</g>
+ <rect width="620" height="286" rx="143" stroke="#141135a8" stroke-width="19" style="filter:blur(10px)" fill="none"/>
+ <g id="orb">${many(3,k=>`<circle r="${174+44*k}" fill="#ffffff15"/>`)}
+ <circle r="121" fill="url(#sun)" style="filter:drop-shadow(0 10px 9px #1e165780)"/>
+ <g id="luna"><circle r="121" fill="url(#moon)" stroke="#f5f6ff" stroke-width="3"/><g fill="#929cd273" stroke="#f1f3ff" stroke-width="2"><circle cx="-55" cy="32" r="30"/><circle cx="24" cy="-58" r="19"/><circle cx="59" cy="39" r="14"/></g></g></g></g></g>`)}</button>
+ <button id="save" class="line" aria-live="polite"></button>`
+ let v
+ const save=$('#save'),sw=$('#skySwitch')
+ function state(t){
+  v=t;const p=clamp(t);$('#orb').setAttribute('transform',`translate(${149+322*t} 143)`);$('#dark').style.opacity=p;$('#luna').style.opacity=p;sw.setAttribute('aria-checked',p>.5)
+ }
+ function label(k,t=0){save.innerHTML=k===0?'保存偏好':k===1?svg(26,26,`<circle cx="13" cy="13" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="44 19" transform="rotate(${t*900} 13 13)"/>`)+'保存中':check+'已保存';save.disabled=k===1}
+ sw.onclick=()=>{let from=v,to=v>.5?0:1;label(0);animate(540,t=>state(mix(from,to,spring(t))))}
+ save.onclick=()=>{state(Math.round(v));label(1);animate(850,t=>label(1,t),()=>label(2))}
+ return {draw(t){state(spring(clamp((t-.08)/.39)));label(t<.48?0:t<.76?1:2,t)}}
+}
+function drift(){
+ art.innerHTML=frame(`<defs>${grad('flow',['#4052ff','#c399ff','#db6fe3','#735bff','#3a96ff'],'x2="1" y2=".16"')}
+ <radialGradient id="mist"><stop stop-color="#5c28bc"/><stop offset="1" stop-color="#140631" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="560" cy="440" rx="780" ry="485" fill="url(#mist)"/>
+ ${many(260,i=>`<circle cx="${(i*193.37)%1200}" cy="${(i*i*7.287)%750}" r="${i%10?.9:1.8}" fill="white" opacity="${.2+(i*3%8)/12}"/>`)}
+ <g id="waves" fill="none" stroke="url(#flow)">${many(135,i=>`<path stroke-width="${i%10?1:1.8}" opacity="${.17+.54*(.5+.5*Math.cos(i*.12))}"/>`)}</g>`)+
+ '<button id="drift" aria-label="重播 Drift">'+[...'Drift'].map(ch=>'<span aria-hidden="true">'+ch+'</span>').join('')+'</button>'
+ const paths=[...$('#waves').children],letters=[...$('#drift').children]
+ art.onclick=()=>replay()
+ return {draw(t){
+  const u=t*Math.PI*2
+  paths.forEach((p,i)=>{const q=i/134,s=Math.sin(u+q*3)
+   p.setAttribute('d',`M-50 ${240+q*390} C200 ${-160+q*1000+s*60} 260 ${860-q*420} 630 ${510+q*120+45*s} S990 ${-170+q*750+Math.cos(u)*83} 1280 ${223+q*470}`)
+  })
+  letters.forEach((l,i)=>{const k=1-ease((t-.05-i*.062)/.27);l.style.opacity=1-k;l.style.transform=`translateY(${75*k}px) rotate(${k*6}deg)`;l.style.filter=k?'blur('+k*15+'px)':''})
+ }}
+}
+function copyCard(){
+ const copyIcon=icon('M9 9h11v12H9zM15 6V3H4v12h2',26)
+ art.innerHTML=`<div id="file"><div class="line" style="gap:26px">
+ ${svg(106,96,`<defs>${grad('folder',['#6fd7ff','#337fff'])}</defs><g transform="rotate(-7 53 48)"><path d="M4 78V18Q4 10 13 10H39L50 22H94Q101 22 101 32V78Z" fill="#1763e8"/><rect x="16" y="25" width="77" height="45" rx="6" fill="#bddeff" transform="rotate(8 55 48)"/><rect x="11" y="30" width="86" height="49" rx="6" fill="white"/><rect x="3" y="39" width="99" height="49" rx="9" fill="url(#folder)" style="filter:drop-shadow(0 7px 6px #247ffc45)"/></g>`)}
+ <div><strong>Motion Kit.zip</strong><small>8 files &nbsp;·&nbsp; 24.8 MB</small></div><b id="pct" style="margin-left:auto;color:#2869ec;font-size:28px"></b></div>
+ <div class="track" style="margin:34px 0 40px"><div></div></div>
+ <div class="line" style="justify-content:space-between">
+ <span class="line" style="font-size:20px;color:#657a96">${icon('M10 14l4-4M9 8l3-3a5 5 0 017 7l-3 3M15 16l-3 3a5 5 0 01-7-7l3-3')} <span id="linkText"></span></span>
+ <button id="copy" aria-live="polite"></button></div></div>${frame(`<g id="burst">${many(20,i=>`<rect width="${i%2?7:11}" height="15" rx="3" fill="${['#3587ff','#ffad33','#9f69ff','#00c2a6','#ff6572'][i%5]}"/>`)}</g>`).replace('<svg ','<svg style="pointer-events:none" ')}`
+ $('#linkText').textContent=profile.slice(8)
+ const btn=$('#copy'),bits=[...$('#burst').children]
+ let request=0
+ function paint(p,b,failed=false){
+  $('#pct').textContent=Math.round(p*100)+'%';$('.track div').style.width=p*100+'%'
+  btn.disabled=p<1;btn.style.background=b>=0?'#00885f':'#225ff5'
+  btn.innerHTML=failed?'复制失败，重试':b>=0?check+'已复制':copyIcon+'复制链接'
+  btn.style.transform='scale('+(b>=0?.90+.10*spring(clamp(b*2)):1)+')'
+  bits.forEach((el,i)=>{
+   const a=i*Math.PI/10,r=(104+i%4*23)*(1-(1-b)**3)
+   el.setAttribute('transform',`translate(${795+Math.cos(a)*r} ${463+Math.sin(a)*r*.84+80*b*b}) rotate(${i*35+b*200})`)
+   el.style.opacity=b<0?0:1-ease((b-.44)/.56)
+  })
+ }
+ btn.onclick=async()=>{
+  stop();const token=++request
+  try{await navigator.clipboard.writeText(profile)}
+  catch{if(btn.isConnected&&token===request)paint(1,-1,true);return}
+  if(btn.isConnected&&token===request)animate(1450,t=>paint(1,clamp(t*1.55)),()=>paint(1,1))
+ }
+ return {draw(t){request++;paint(ease(t/.56),t<.64?-1:(t-.64)/.36)}}
+}
+function curve(){
+ let pts=[[.22,.88],[.68,.37]]
+ const X=v=>188+v*824,Y=v=>515-358*v
+ art.innerHTML=frame(`<defs><pattern id="grid" width="41.2" height="35.8" patternUnits="userSpaceOnUse" x="188" y="157"><path d="M41.2 0H0V35.8" stroke="#9e6239" stroke-width="1.3" fill="none" opacity=".27"/></pattern></defs>
+ <rect x="188" y="157" width="824" height="358" fill="url(#grid)" stroke="#ac735766"/>
+ <path d="M188 515L1012 157" stroke="#9e623966" stroke-dasharray="5 8" stroke-width="2"/>
+ <g font-family="Menlo,monospace" font-size="17" fill="#85583a"><text x="129" y="163">1.0</text><text x="129" y="521">0.0</text><text x="188" y="128">PROGRESS</text><text x="1012" y="546" text-anchor="end">TIME</text></g>
+ <path id="guide" stroke="#fc5828" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+ <path id="handles" stroke="#24201f" stroke-width="3"/><path id="line" stroke="#ff5322" fill="none" stroke-width="9"/>
+ ${many(2,i=>`<rect x="${X(i)-9}" y="${Y(i)-9}" width="18" height="18" rx="3"/><g class="handle" tabindex="0" aria-label="控制点 ${i+1}，方向键调整"><circle r="28" fill="transparent"/><circle r="15" fill="#fff0dc" stroke="#221c19" stroke-width="5"/><text y="-28" text-anchor="middle" font-size="19" font-family="Menlo,monospace">P${i+1}</text></g>`)}
+ <circle id="dot" r="15" fill="#ff5322" stroke="#fff0dc" stroke-width="5"/>
+ <path d="M188 596H1012" stroke="#29191126" stroke-width="7" stroke-linecap="round"/>
+ <path id="trail" stroke="#ff5322" stroke-width="7" stroke-linecap="round"/>
+ <circle id="ball" cy="596" r="19" fill="#291911"/><path d="M188 596H1012" stroke="transparent" stroke-width="42" id="rail" cursor="pointer"/>
+ <text id="values" x="1012" y="128" font-size="21" text-anchor="end" font-family="Menlo,monospace" fill="#291911"/>`)
+ const handles=[...art.querySelectorAll('.handle')]
+ function draw(t){
+  const [[a,b],[c,d]]=pts
+  const cubic=(p,q,u)=>3*p*u*(1-u)**2+3*q*u*u*(1-u)+u**3
+  let lo=0,hi=1
+  for(let i=0;i<18;i++){let m=(lo+hi)/2;if(cubic(a,c,m)<t)lo=m;else hi=m}
+  let v=cubic(b,d,(lo+hi)/2)
+  $('#dot').setAttribute('cx',X(t));$('#dot').setAttribute('cy',Y(v));$('#ball').setAttribute('cx',X(v))
+  $('#trail').setAttribute('d',`M188 596H${X(v)}`);$('#guide').setAttribute('d',`M188 ${Y(v)}H${X(t)}V515`)
+  $('#handles').setAttribute('d',`M188 515L${X(a)} ${Y(b)}M1012 157L${X(c)} ${Y(d)}`)
+  $('#line').setAttribute('d',`M188 515C${X(a)} ${Y(b)} ${X(c)} ${Y(d)} 1012 157`)
+  handles.forEach((el,i)=>el.setAttribute('transform',`translate(${X(pts[i][0])} ${Y(pts[i][1])})`))
+  $('#values').textContent='cubic-bezier('+pts.flat().map(x=>x.toFixed(2)).join(', ')+')'
+ }
+ handles.forEach((el,i)=>{
+  el.onpointerdown=e=>{stop();el.setPointerCapture(e.pointerId)}
+  el.onpointermove=e=>{if(!el.hasPointerCapture(e.pointerId))return
+   const [x,y]=xy(e);pts[i]=[clamp((x-188)/824),clamp((515-y)/358)];draw(progress)}
+  el.onpointerup=()=>replay()
+  el.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();stop()
+   let [x,y]=pts[i];pts[i]=[clamp(x+.01*((e.key==='ArrowRight')-(e.key==='ArrowLeft'))),clamp(y+.01*((e.key==='ArrowUp')-(e.key==='ArrowDown')))];draw(progress)}
+ })
+ $('#rail').onclick=()=>replay()
+ return {draw}
+}
+if(!document.fullscreenEnabled)$('#full').hidden=true
+$('#menu').innerHTML=entries.map(([title],i)=>`<option value="${i}">0${i+1}　${title}</option>`).join('')
+$('#menu').onchange=e=>choose(+e.target.value,true)
+$('#prev').onclick=()=>choose(index-1,true)
+$('#next').onclick=()=>choose(index+1,true)
+$('#reset').onclick=()=>replay()
+$('#still').onclick=()=>choose(index)
+$('#seek').oninput=e=>{stop();render(+e.target.value/1000)}
+$('#play').onclick=()=>{
+ if(raf&&resume){cancelAnimationFrame(raf);raf=0;$('#play').textContent='播放'}
+ else if(resume)resume()
+ else replay(progress>=1?0:progress)
+}
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():box.requestFullscreen()
+window.onresize=resize;document.onfullscreenchange=resize
+window.onkeydown=e=>{
+ if(e.target.closest('select,input,button,[tabindex]'))return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft')choose(index+(e.key==='ArrowRight'?1:-1),true)
+ if(e.key===' '){e.preventDefault();$('#play').click()}
+}
+window.studio={creator,choose,render,entries:entries.map(row=>row.slice(0,-1))}
+resize();choose(clamp(parseInt(params.get('id'))||1,1,8)-1)
+</script>
+</html>

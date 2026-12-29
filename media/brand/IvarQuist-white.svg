@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 204 42" width="816" height="168" color="#ffffff" fill="currentColor" role="img" aria-label="IvarQuist">
+ <title>IvarQuist</title><g transform="translate(1 1)">
+  <path d="M7 3h8L8 36H0z"/>
+  <circle cx="32" cy="19.5" r="13.5" fill="none" stroke="currentColor" stroke-width="7.7"/>
+  <path d="M28 20h10l14 18H42z"/>
+</g>
+ <text x="64" y="33" font-family="Helvetica Neue,Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="-1.55" textLength="134" lengthAdjust="spacingAndGlyphs">IvarQuist</text>
+</svg>
